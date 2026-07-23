@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=UTF-8>
+<title>Architecture Summary</title>
+<script src=https://polyfill.io/v3/polyfill.min.js?features=es6></script>
+<script id=MathJax-script async src=https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js></script>
+<style>
+body { font-family: sans-serif; max-width: 800px; margin: auto; padding: 20px; }
+h1, h2 { color: #222; }
+p { line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<h1>System Architecture Summary</h1>
+
+<h2>Design Choices</h2>
+<p>The system relies on Forward Error Correction to mitigate flaky network conditions[cite: 1]. Feedback loops and ARQ implementations introduce time penalties exceeding strict real time constraints of a 20 ms playout clock[cite: 1]. Proactive redundancy enables immediate frame recovery directly at the receiver edge.</p>
+
+<h2>System Level Implementation</h2>
+<p>The sender maintains a 160 byte buffer containing the previously transmitted payload. For 7 out of 8 frames the sender concatenates the current 164 byte frame with the 160 byte historical buffer. The resulting 324 byte packet is sent via UDP to the relay[cite: 1, 9]. The receiver maintains a boolean tracking array mapping sequence numbers to delivery states. Upon receiving a 324 byte packet the receiver extracts the primary frame and verifies the delivery status of the preceding sequence number. Missing sequence numbers are reconstructed from the appended payload and forwarded to the harness player[cite: 1, 5].</p>
+
+<h2>Mathematical Overhead and Loss Expectation</h2>
+$$Average\ Size = \frac{7 \times 324 + 1 \times 164}{8} = 304\ bytes$$
+
+$$P(loss) = p^2$$
+
+</body>
+</html>
